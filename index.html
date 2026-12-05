@@ -259,15 +259,54 @@
       flex-direction: column;
       gap: 4px;
     }
-    .inp-red {
+
+    /* Kotak Input Merah + Running Text di Dalam Kotak */
+    .red-box-slot {
+      position: relative;
       width: 100%;
-      padding: 8px 9px;
       border: 1.5px solid #fca5a5;
       background: #fff;
       border-radius: 6px;
-      font-size: 14px;
+      overflow: hidden;
     }
-    .inp-red:focus { outline: none; border-color: #dc2626; }
+    .red-box-slot:focus-within {
+      border-color: #dc2626;
+    }
+    .inp-red {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 8px 9px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #0f172a;
+    }
+    .inp-red:focus { outline: none; }
+
+    .inside-marquee {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      align-items: center;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 0 6px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .inside-marquee span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: jalanDiDalamLoop 7.5s linear infinite;
+    }
+    @keyframes jalanDiDalamLoop {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
 
     .inp-blue {
       width: 100%;
@@ -279,28 +318,6 @@
       text-align: right;
     }
     .inp-blue:focus { outline: none; border-color: #0284c7; background: #fff; }
-
-    /* Running Text Contoh Pengisian (Aktif di HP) */
-    .marquee-box {
-      display: none;
-      overflow: hidden;
-      white-space: nowrap;
-      background: #fff1f2;
-      border: 1px dashed #fda4af;
-      border-radius: 4px;
-      padding: 2px 4px;
-      font-size: 11px;
-      color: #9f1239;
-    }
-    .marquee-text {
-      display: inline-block;
-      padding-left: 100%;
-      animation: jalanSearahLoop 8s linear infinite;
-    }
-    @keyframes jalanSearahLoop {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-100%); }
-    }
 
     /* Pengingat Timbangan 2 Minggu Lalu di Sebelah Input Hasil */
     .prev-weight-badge {
@@ -377,7 +394,12 @@
       .container > .page { display: none; }
       .container > .page.aktif { display: block; }
       .col-legend, .field-row { grid-template-columns: 92px 1fr 105px; gap: 6px; }
-      .marquee-box { display: block; }
+      .red-box-slot.has-marquee:not(.has-value):not(:focus-within) .inside-marquee {
+        display: flex;
+      }
+      .red-box-slot.has-marquee:not(.has-value):not(:focus-within) .inp-red::placeholder {
+        color: transparent;
+      }
       #hp-nav {
         display: flex;
         gap: 10px;
@@ -710,6 +732,14 @@
       };
     }
 
+    function sinkronRunningTextInput() {
+      document.querySelectorAll(".red-box-slot").forEach(slot => {
+        const inp = slot.querySelector(".inp-red");
+        if (!inp) return;
+        slot.classList.toggle("has-value", inp.value.trim().length > 0);
+      });
+    }
+
     function isiDemo() {
       document.getElementById("inp-user").value = "admin";
       document.getElementById("inp-pass").value = "1234";
@@ -805,8 +835,10 @@
             <div class="field-row">
               <div class="field-label">Pakan</div>
               <div class="input-col-wrap">
-                <input type="text" class="inp-red" id="pakan-${m.id}" placeholder="Contoh: rumput 25kg" />
-                <div class="marquee-box"><span class="marquee-text">Contoh: rumput 25kg + konsentrat 5kg</span></div>
+                <div class="red-box-slot has-marquee">
+                  <div class="inside-marquee"><span>Contoh: rumput 25kg + konsentrat 5kg</span></div>
+                  <input type="text" class="inp-red" id="pakan-${m.id}" placeholder="Contoh: rumput 25kg" />
+                </div>
               </div>
               <input type="number" class="inp-blue" id="bpakan-${m.id}" placeholder="Rp Pakan" min="0" />
             </div>
@@ -815,8 +847,10 @@
             <div class="field-row">
               <div class="field-label">Kandang/Kolam</div>
               <div class="input-col-wrap">
-                <input type="text" class="inp-red" id="tempat-${m.id}" placeholder="Kebutuhan / perbaikan" />
-                <div class="marquee-box"><span class="marquee-text">Contoh: perbaikan pagar, sekam, kapur kolam</span></div>
+                <div class="red-box-slot has-marquee">
+                  <div class="inside-marquee"><span>Contoh: perbaikan pagar, sekam, kapur kolam</span></div>
+                  <input type="text" class="inp-red" id="tempat-${m.id}" placeholder="Kebutuhan / perbaikan" />
+                </div>
               </div>
               <input type="number" class="inp-blue" id="btempat-${m.id}" placeholder="Rp Tempat" min="0" />
             </div>
@@ -825,8 +859,10 @@
             <div class="field-row">
               <div class="field-label">Perawatan</div>
               <div class="input-col-wrap">
-                <input type="text" class="inp-red" id="rawat-${m.id}" placeholder="Perawatan & sakit" />
-                <div class="marquee-box"><span class="marquee-text">Contoh: vitamin ternak, obat cacing, 1 sakit</span></div>
+                <div class="red-box-slot has-marquee">
+                  <div class="inside-marquee"><span>Contoh: vitamin ternak, obat cacing, 1 sakit</span></div>
+                  <input type="text" class="inp-red" id="rawat-${m.id}" placeholder="Perawatan & sakit" />
+                </div>
               </div>
               <input type="number" class="inp-blue" id="brawat-${m.id}" placeholder="Rp Rawat" min="0" />
             </div>
@@ -835,8 +871,10 @@
             <div class="field-row">
               <div class="field-label">Hasil (2 Minggu)</div>
               <div class="input-col-wrap">
-                <input type="text" class="inp-red" id="hasil-${m.id}" placeholder="Timbangan bobot (kg)" />
-                <div class="marquee-box"><span class="marquee-text">Contoh: isi total bobot timbangan (kg)</span></div>
+                <div class="red-box-slot has-marquee">
+                  <div class="inside-marquee"><span>Contoh: isi total bobot timbangan (kg)</span></div>
+                  <input type="text" class="inp-red" id="hasil-${m.id}" placeholder="Timbangan bobot (kg)" />
+                </div>
                 <span class="prev-weight-badge">${teks2MingguLalu}</span>
               </div>
               <input type="number" class="inp-blue" id="nhasil-${m.id}" placeholder="Rp Nilai Bobot" min="0" />
@@ -902,6 +940,8 @@
           `;
         });
       }
+
+      sinkronRunningTextInput();
     }
 
     function koreksiRegu2Minggu(reguId) {
@@ -929,6 +969,8 @@
       }
 
       koreksiTargetIdLog = r.timbanganTerakhir ? r.timbanganTerakhir.idLog : null;
+
+      sinkronRunningTextInput();
 
       document.querySelectorAll(".regu-card").forEach(c => c.classList.remove("highlight-koreksi"));
       const cardEl = document.getElementById(`card-${reguId}`);
@@ -1097,6 +1139,15 @@
 
       XLSX.writeFile(wb, "Monitoring_Batalyon_Ketahanan_Pangan.xlsx");
     }
+
+    document.addEventListener("input", function(e) {
+      if (e.target && e.target.classList.contains("inp-red")) {
+        const slot = e.target.closest(".red-box-slot");
+        if (slot) {
+          slot.classList.toggle("has-value", e.target.value.trim().length > 0);
+        }
+      }
+    });
 
     const inpTglAktif = document.getElementById("tgl-aktif");
     const inpKalender = document.getElementById("tgl-kalender");
