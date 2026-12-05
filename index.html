@@ -253,6 +253,12 @@
       font-weight: bold;
       color: #334155;
     }
+    .input-col-wrap {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
     .inp-red {
       width: 100%;
       padding: 8px 9px;
@@ -274,12 +280,29 @@
     }
     .inp-blue:focus { outline: none; border-color: #0284c7; background: #fff; }
 
-    /* Pengingat Timbangan 2 Minggu Lalu di Sebelah Input Hasil */
-    .hasil-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+    /* Running Text Contoh Pengisian (Aktif di HP) */
+    .marquee-box {
+      display: none;
+      overflow: hidden;
+      white-space: nowrap;
+      background: #fff1f2;
+      border: 1px dashed #fda4af;
+      border-radius: 4px;
+      padding: 2px 4px;
+      font-size: 11px;
+      color: #9f1239;
     }
+    .marquee-text {
+      display: inline-block;
+      padding-left: 100%;
+      animation: jalanSearahLoop 8s linear infinite;
+    }
+    @keyframes jalanSearahLoop {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Pengingat Timbangan 2 Minggu Lalu di Sebelah Input Hasil */
     .prev-weight-badge {
       font-size: 11px;
       font-weight: bold;
@@ -351,9 +374,10 @@
     @media (max-width: 900px) {
       .container { display: block; padding: 0 10px; }
       .date-bar { padding: 0 10px; }
-      .page, .full-box { display: none; }
-      .page.aktif, .full-box.aktif { display: block; }
+      .container > .page { display: none; }
+      .container > .page.aktif { display: block; }
       .col-legend, .field-row { grid-template-columns: 92px 1fr 105px; gap: 6px; }
+      .marquee-box { display: block; }
       #hp-nav {
         display: flex;
         gap: 10px;
@@ -433,10 +457,10 @@
         <div id="list-ikan"></div>
       </section>
 
-      <!-- BAGIAN BAWAH: RIWAYAT HARIAN (ATAS) & RIWAYAT/REKAP 2 MINGGUAN + EXCEL (BAWAH) -->
-      <section class="full-box" id="bagian-bawah">
+      <!-- PAGE 4 (HP) / BAGIAN BAWAH (PC): RIWAYAT HARIAN & REKAP 2 MINGGUAN + EXCEL -->
+      <section class="full-box page" id="bagian-bawah" data-p="4">
         <div class="bottom-head">
-          <h3>Riwayat Input Harian (Bisa Dihapus Jika Salah Input)</h3>
+          <h3>4. Riwayat Input Harian (Bisa Dihapus Jika Salah Input)</h3>
           <button type="button" class="excel" onclick="exportExcel()">Download File Excel (.xlsx)</button>
         </div>
 
@@ -717,17 +741,16 @@
     function pindahPage(arah) {
       pageAktif += arah;
       if (pageAktif < 1) pageAktif = 1;
-      if (pageAktif > 3) pageAktif = 3;
+      if (pageAktif > 4) pageAktif = 4;
       updatePageHP();
     }
 
     function updatePageHP() {
-      document.querySelectorAll(".page").forEach(el => {
+      document.querySelectorAll(".container > .page").forEach(el => {
         el.classList.toggle("aktif", Number(el.dataset.p) === pageAktif);
       });
-      document.getElementById("bagian-bawah").classList.toggle("aktif", pageAktif === 3);
       document.getElementById("btn-prev").disabled = (pageAktif === 1);
-      document.getElementById("btn-next").disabled = (pageAktif === 3);
+      document.getElementById("btn-next").disabled = (pageAktif === 4);
       window.scrollTo(0, 0);
     }
 
@@ -781,29 +804,39 @@
             <!-- Baris Pakan (Harian, Format Campuran seperti "rumput 25kg") -->
             <div class="field-row">
               <div class="field-label">Pakan</div>
-              <input type="text" class="inp-red" id="pakan-${m.id}" placeholder="Contoh: rumput 25kg" />
+              <div class="input-col-wrap">
+                <input type="text" class="inp-red" id="pakan-${m.id}" placeholder="Contoh: rumput 25kg" />
+                <div class="marquee-box"><span class="marquee-text">Contoh: rumput 25kg + konsentrat 5kg</span></div>
+              </div>
               <input type="number" class="inp-blue" id="bpakan-${m.id}" placeholder="Rp Pakan" min="0" />
             </div>
 
             <!-- Baris Kandang / Kolam -->
             <div class="field-row">
               <div class="field-label">Kandang/Kolam</div>
-              <input type="text" class="inp-red" id="tempat-${m.id}" placeholder="Kebutuhan / perbaikan" />
+              <div class="input-col-wrap">
+                <input type="text" class="inp-red" id="tempat-${m.id}" placeholder="Kebutuhan / perbaikan" />
+                <div class="marquee-box"><span class="marquee-text">Contoh: perbaikan pagar, sekam, kapur kolam</span></div>
+              </div>
               <input type="number" class="inp-blue" id="btempat-${m.id}" placeholder="Rp Tempat" min="0" />
             </div>
 
             <!-- Baris Perawatan & Sakit (Harian) -->
             <div class="field-row">
               <div class="field-label">Perawatan</div>
-              <input type="text" class="inp-red" id="rawat-${m.id}" placeholder="Perawatan & sakit" />
+              <div class="input-col-wrap">
+                <input type="text" class="inp-red" id="rawat-${m.id}" placeholder="Perawatan & sakit" />
+                <div class="marquee-box"><span class="marquee-text">Contoh: vitamin ternak, obat cacing, 1 sakit</span></div>
+              </div>
               <input type="number" class="inp-blue" id="brawat-${m.id}" placeholder="Rp Rawat" min="0" />
             </div>
 
             <!-- Baris Hasil Bobot 2 Mingguan + Pengingat Timbangan 2 Minggu Lalu -->
             <div class="field-row">
               <div class="field-label">Hasil (2 Minggu)</div>
-              <div class="hasil-wrap">
+              <div class="input-col-wrap">
                 <input type="text" class="inp-red" id="hasil-${m.id}" placeholder="Timbangan bobot (kg)" />
+                <div class="marquee-box"><span class="marquee-text">Contoh: isi total bobot timbangan (kg)</span></div>
                 <span class="prev-weight-badge">${teks2MingguLalu}</span>
               </div>
               <input type="number" class="inp-blue" id="nhasil-${m.id}" placeholder="Rp Nilai Bobot" min="0" />
